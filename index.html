@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ideogram 4.6 Local Studio</title>
+<link rel="icon" type="image/png" href="/app_icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08090a;
+    --panel: #0f1012;
+    --surface: rgba(255, 255, 255, 0.03);
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --surface-active: rgba(255, 255, 255, 0.09);
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f5f6f8;
+    --text-2: #a1a6b3;
+    --muted: #646975;
+    --cta-bg: #f5f6f8;
+    --cta-text: #08090a;
+    --sel: #2dd4bf;
+    --sel-soft: rgba(45, 212, 191, 0.12);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang SC", "Malgun Gothic", sans-serif;
+    font-feature-settings: "cv01", "ss03";
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Crisp 1.5px stroke icons */
+  .ico {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .ico-sm { width: 13.5px; height: 13.5px; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Topbar — Linear / Runway precision */
+  .topbar {
+    height: 48px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #17181c;
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    color: var(--text);
+  }
+  .brand-ver {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.14s, background 0.14s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active {
+    background: var(--surface-active);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .lang-switch {
+    display: flex;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 1px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .lang-btn:hover { color: var(--text-2); }
+  .lang-btn.active { background: var(--surface-active); color: var(--text); }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-pill.offline { border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .status-pill.offline .dot { background: var(--red); }
+
+  .setup-banner {
+    display: none;
+    background: rgba(245, 158, 11, 0.08);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #fcd34d;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .setup-banner.show { display: flex; }
+
+  .main { flex: 1; display: flex; min-height: 0; }
+  .view { display: none; width: 100%; height: 100%; }
+  .view.active { display: flex; }
+
+  /* Left Inspector Sidebar */
+  .sidebar {
+    width: 332px;
+    min-width: 292px;
+    max-width: 368px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 5px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .field-hint {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  textarea.prompt-box {
+    width: 100%;
+    min-height: 112px;
+    resize: vertical;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  textarea.prompt-box::placeholder { color: var(--muted); }
+  textarea.prompt-box:focus {
+    border-color: var(--border-strong);
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .pill-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .pill-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .pill .pill-px {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    opacity: 0.72;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    padding: 7px 3px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s;
+  }
+  .pill:hover { color: var(--text); background: var(--surface-hover); border-color: var(--border-strong); }
+  .pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+  .pill small { display: block; font-size: 9.5px; opacity: 0.7; margin-top: 1px; font-weight: 400; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    border-radius: 8px;
+    gap: 10px;
+  }
+  .toggle-title { font-size: 12px; font-weight: 500; color: var(--text); }
+  .toggle-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .switch {
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: var(--text);
+    position: relative;
+    cursor: pointer;
+    border: none;
+    transition: background 0.14s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2.5px;
+    left: 17px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    transition: left 0.14s;
+  }
+  .switch.off { background: rgba(255, 255, 255, 0.14); }
+  .switch.off::after { left: 2.5px; background: var(--text-2); }
+
+  .seed-row { display: flex; gap: 6px; }
+  .text-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+  .text-input::placeholder { color: var(--muted); font-family: inherit; }
+  .text-input:focus { border-color: var(--border-strong); }
+
+  .btn-icon {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    border-radius: 6px;
+    padding: 0 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s;
+    flex-shrink: 0;
+  }
+  .btn-icon:hover { color: var(--text); background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Primary CTA — crisp monochrome pro-studio button */
+  .primary-btn {
+    margin-top: auto;
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    background: var(--cta-bg);
+    color: var(--cta-text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: opacity 0.14s, transform 0.1s;
+  }
+  .primary-btn:hover:not(:disabled) { opacity: 0.9; }
+  .primary-btn:active:not(:disabled) { transform: scale(0.99); }
+  .primary-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.24); color: #fff; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-hover); }
+
+  .dropzone {
+    border: 1px dashed var(--border-strong);
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 8px;
+    padding: 9px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--text); background: var(--surface-hover); }
+  .dropzone img {
+    width: 42px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #141519;
+    flex-shrink: 0;
+  }
+  .dropzone-info { min-width: 0; flex: 1; }
+  .dropzone-info strong { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dropzone-info span { font-size: 11px; color: var(--muted); }
+
+  .ref2-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 11.5px;
+    color: var(--muted);
+    transition: all 0.14s;
+  }
+  .ref2-row:hover { border-color: var(--border-strong); color: var(--text); }
+  .ref2-row img { width: 28px; height: 36px; object-fit: cover; border-radius: 4px; }
+
+  /* Right Studio Darkroom Canvas */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .canvas-toolbar {
+    height: 44px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .canvas-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .canvas-meta strong { color: var(--text); font-weight: 500; white-space: nowrap; }
+  .canvas-meta span { font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .toolbar-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+  .btn-secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+  .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn-accent-outline {
+    background: var(--surface-active);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
+  }
+  .btn-accent-outline:hover:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-accent-outline:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Mode Bar */
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #0c0d0f;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .mode-group {
+    display: flex;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
+  }
+  .mode-btn:hover { color: var(--text); background: var(--surface); }
+  .mode-btn.active { background: var(--text); color: var(--bg); font-weight: 600; }
+
+  .region-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--sel);
+    background: var(--sel-soft);
+    border: 1px solid rgba(45, 212, 191, 0.32);
+    padding: 3px 8px;
+    border-radius: 5px;
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+  .region-badge.show { display: inline-flex; }
+
+  .brush-tools {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .brush-tools.show { display: inline-flex; }
+  .brush-tools input[type="range"] { width: 82px; accent-color: var(--sel); }
+
+  /* Canva-style Live Text Bar */
+  .text-tools {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #101216;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .text-tools.show { display: flex; }
+  .text-tools select, .text-tools input[type="number"] {
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  .text-tools input[type="color"] {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+    padding: 1px;
+  }
+
+  .stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .zoom-pill {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(15, 16, 18, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 2px 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .zoom-pill button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .zoom-pill button:hover { background: var(--surface-active); }
+  .zoom-val { min-width: 40px; text-align: center; cursor: pointer; }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .empty-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+  }
+  .empty-state strong { color: var(--text); font-size: 13.5px; font-weight: 500; }
+  .empty-state span { font-size: 12px; line-height: 1.5; }
+
+  .preview-frame {
+    max-height: 100%;
+    max-width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    position: relative;
+    display: flex;
+  }
+  .preview-frame img {
+    display: block;
+    max-height: calc(100vh - 195px);
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  #edit-single-wrap.mode-box, #edit-single-wrap.mode-brush { cursor: crosshair; }
+  #edit-single-wrap.mode-sam { cursor: pointer; }
+  .sam-overlay-img, .brush-canvas, .sam-pins, .text-layer-host {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .sam-overlay-img { display: none; z-index: 3; }
+  .brush-canvas { display: none; z-index: 4; }
+  .sam-pins { z-index: 5; }
+  .text-layer-host { z-index: 6; }
+
+  .sam-pin {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+  .sam-pin.pos { background: var(--green); }
+  .sam-pin.neg { background: var(--red); }
+
+  .sel-box {
+    position: absolute;
+    border: 1.5px solid var(--sel);
+    background: rgba(45, 212, 191, 0.08);
+    pointer-events: none;
+    display: none;
+    z-index: 4;
+  }
+  .sel-box.hover-preview { border-style: dashed; opacity: 0.85; }
+  .sel-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border: 1.5px solid var(--sel);
+    border-radius: 2px;
+  }
+  .sel-handle.tl { top: -4px; left: -4px; }
+  .sel-handle.tr { top: -4px; right: -4px; }
+  .sel-handle.bl { bottom: -4px; left: -4px; }
+  .sel-handle.br { bottom: -4px; right: -4px; }
+  .sel-dim-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -24px;
+    transform: translateX(-50%);
+    background: var(--sel);
+    color: #041513;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .text-layer {
+    position: absolute;
+    pointer-events: auto;
+    cursor: move;
+    user-select: none;
+    white-space: pre-wrap;
+    line-height: 1.15;
+    padding: 4px 8px;
+    border: 1.5px solid transparent;
+    transform-origin: top left;
+  }
+  .text-layer.selected { border-color: var(--sel); }
+  .text-layer.editing { cursor: text; user-select: text; outline: none; background: rgba(8, 9, 10, 0.35); }
+  .text-layer .tl-handle {
+    display: none;
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border: 1.5px solid var(--sel);
+    border-radius: 2px;
+  }
+  .text-layer.selected .tl-handle { display: block; }
+  .text-layer .tl-handle.tl { top: -4px; left: -4px; }
+  .text-layer .tl-handle.tr { top: -4px; right: -4px; }
+  .text-layer .tl-handle.bl { bottom: -4px; left: -4px; }
+  .text-layer .tl-handle.br { bottom: -4px; right: -4px; cursor: nwse-resize; }
+  .text-layer .tl-dim {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    transform: translateX(-50%);
+    background: var(--sel);
+    color: #041513;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .text-layer.selected .tl-dim { display: block; }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 9, 10, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 10;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-top-color: var(--text);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Before / After Compare Slider */
+  .compare-wrap {
+    position: relative;
+    display: inline-block;
+    max-height: calc(100vh - 265px);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    user-select: none;
+    cursor: ew-resize;
+  }
+  .compare-wrap img {
+    display: block;
+    max-height: calc(100vh - 265px);
+    width: auto;
+    height: auto;
+    pointer-events: none;
+  }
+  .compare-after {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    clip-path: inset(0 0 0 50%);
+  }
+  .compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1.5px;
+    background: #fff;
+    pointer-events: none;
+  }
+  .compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    color: #08090a;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+  .compare-tag {
+    position: absolute;
+    top: 10px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    background: rgba(8, 9, 10, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-strong);
+    pointer-events: none;
+  }
+  .compare-tag.left { left: 10px; color: var(--text-2); }
+  .compare-tag.right { right: 10px; color: var(--text); }
+
+  .timeline {
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    min-height: 52px;
+    flex-shrink: 0;
+  }
+  .timeline-label { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .step-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 9px 4px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .step-card.active { border-color: var(--border-strong); background: var(--surface-active); }
+  .step-card img { width: 24px; height: 32px; object-fit: cover; border-radius: 4px; }
+  .step-card span { font-size: 11.5px; font-weight: 500; max-width: 145px; overflow: hidden; text-overflow: ellipsis; }
+  .step-arrow { color: var(--muted); font-size: 11px; }
+
+  /* Gallery & Setup */
+  .scroll-page { width: 100%; padding: 22px; overflow-y: auto; background: var(--bg); }
+  .page-container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  .gallery-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .filter-pills { display: flex; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px; }
+  .filter-pill { border: none; background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 500; cursor: pointer; }
+  .filter-pill.active { background: var(--surface-active); color: var(--text); }
+
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .g-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: border-color 0.14s;
+  }
+  .g-card:hover { border-color: var(--border-strong); }
+  .g-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: #0c0d0f; cursor: zoom-in; }
+  .g-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(8, 9, 10, 0.8);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .g-card-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .g-card-title { font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-card-meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .g-card-actions { display: flex; gap: 5px; }
+  .g-card-actions button { flex: 1; padding: 5px 6px; font-size: 11px; justify-content: center; }
+  .g-card-actions .g-del-btn { flex: 0 0 auto; padding: 5px 8px; color: var(--muted); }
+  .g-card-actions .g-del-btn:hover { color: #fca5a5; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card-title { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; }
+  .card-desc { font-size: 12px; color: var(--text-2); }
+
+  .model-list { display: flex; flex-direction: column; gap: 6px; }
+  .model-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .badge-ok { font-family: var(--mono); color: var(--green); font-weight: 500; font-size: 11.5px; }
+  .badge-miss { font-family: var(--mono); color: var(--amber); font-weight: 500; font-size: 11.5px; }
+
+  .progress-bar-wrap { height: 6px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; width: 0%; background: var(--text); transition: width 0.3s; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 8, 0.92);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 28px;
+    cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; border: 1px solid var(--border-strong); }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #17191e;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.18s;
+    pointer-events: none;
+    z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" style="padding:0; border:none; background:transparent;">
+        <img src="/app_icon.png" alt="Ideogram Studio" style="width:24px; height:24px; border-radius:6px; display:block;" />
+      </div>
+      <span>Ideogram Studio</span>
+      <span class="brand-ver">4.6</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="generate">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span data-i18n="tabGenerate">이미지 생성</span>
+      </button>
+      <button class="nav-tab" data-tab="edit">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span data-i18n="tabEdit">정밀 편집</span>
+      </button>
+      <button class="nav-tab" data-tab="video">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span data-i18n="tabVideo">영상 생성</span>
+      </button>
+      <button class="nav-tab" data-tab="gallery">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span data-i18n="tabGallery">갤러리</span> <span id="gallery-count" style="font-family:var(--mono); font-size:11px; color:var(--muted);"></span>
+      </button>
+      <button class="nav-tab" data-tab="setup">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="tabSetup">초기 설정</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="lang-switch" id="lang-switch">
+        <button class="lang-btn" data-lang="ko">한</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ja">日</button>
+        <button class="lang-btn" data-lang="zh">中</button>
+      </div>
+      <div class="status-pill" id="status-pill">
+        <span class="dot"></span>
+        <span id="status-text">...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="setup-banner" id="setup-banner">
+    <span id="setup-banner-text"></span>
+    <button class="btn-accent-outline" id="btn-banner-setup" data-i18n="openSetup">초기 설정 열기 →</button>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: GENERATE -->
+    <section class="view active" id="view-generate">
+      <aside class="sidebar">
+        <div>
+          <div class="field-label">
+            <span data-i18n="promptLabel">프롬프트</span>
+            <span class="field-hint">Ctrl+Enter</span>
+          </div>
+          <textarea class="prompt-box" id="gen-prompt"></textarea>
+        </div>
+
+        <div>
+          <div class="field-label"><span data-i18n="ratioLabel">비율</span></div>
+          <div class="pill-grid" id="ratio-group">
+            <button class="pill" data-val="1:1">1:1</button>
+            <button class="pill active" data-val="2:3">2:3</button>
+            <button class="pill" data-val="3:4">3:4</button>
+            <button class="pill" data-val="4:5">4:5</button>
+            <button class="pill" data-val="16:9">16:9</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="resLabel">해상도</span>
+            <span class="field-hint" data-i18n="resHint">16GB VRAM</span>
+          </div>
+          <div class="pill-grid-4" id="mp-group">
+            <button class="pill" data-val="1">1 MP · <span data-i18n="res1Sub">빠름</span><span class="pill-px" data-px-for="1">832×1216</span></button>
+            <button class="pill active" data-val="2">2 MP · <span data-i18n="res2Sub">추천</span><span class="pill-px" data-px-for="2">1152×1728</span></button>
+            <button class="pill" data-val="4">4 MP · 2K+<span class="pill-px" data-px-for="4">1632×2464</span></button>
+            <button class="pill" data-val="8">8 MP · 4K<span class="pill-px" data-px-for="8">2304×3456</span></button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title" data-i18n="magicTitle">Magic Prompt</div>
+            <div class="toggle-sub" data-i18n="magicSub">짧은 문장도 디테일하게 자동 보강</div>
+          </div>
+          <button class="switch" id="gen-magic-toggle"></button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">클린 브이로그 톤</div>
+            <div class="toggle-sub">밝은 아이보리 확산광 · 24mm 광각 · 무그레인</div>
+          </div>
+          <button class="switch off" id="gen-vlog-toggle"></button>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="seedLabel">시드</span>
+            <span class="field-hint" data-i18n="seedHint">비우면 랜덤</span>
+          </div>
+          <div class="seed-row">
+            <input class="text-input" id="gen-seed" type="text" />
+            <button class="btn-icon" id="gen-seed-clear" title="Random">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="btn-generate">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+          <span data-i18n="btnGenerate">이미지 생성하기</span>
+        </button>
+      </aside>
+
+      <section class="canvas-area">
+        <div class="canvas-toolbar">
+          <div class="canvas-meta">
+            <strong id="gen-meta-title" data-i18n="genPreviewTitle">생성 미리보기</strong>
+            <span id="gen-meta-sub" data-i18n="genPreviewSub">프롬프트를 입력하고 생성 버튼을 눌러주세요</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn-secondary" id="btn-gen-save" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="btnSave">저장</span>
+            </button>
+            <button class="btn-accent-outline" id="btn-gen-to-edit" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span data-i18n="btnToEdit">이 사진 바로 편집</span>
+            </button>
+            <button class="btn-accent-outline" id="btn-gen-to-video" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <span data-i18n="btnToVideo">영상 만들기</span>
+            </button>
+          </div>
+        </div>
+        <div class="stage" id="gen-stage">
+          <div class="zoom-pill" id="gen-zoom-pill">
+            <button type="button" data-z="-">−</button>
+            <span class="zoom-val" data-z="reset" title="Reset 100%">100%</span>
+            <button type="button" data-z="+">+</button>
+          </div>
+          <div class="loading-overlay" id="gen-loading">
+            <div class="spinner"></div>
+            <strong id="gen-loading-text" data-i18n="genLoading">로컬 GPU로 이미지 생성 중...</strong>
+            <span id="gen-loading-timer" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">0s</span>
+            <button class="btn-danger" id="btn-gen-cancel">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <span data-i18n="btnCancel">작업 중단</span>
+            </button>
+          </div>
+          <div class="empty-state" id="gen-empty">
+            <div class="empty-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+            </div>
+            <strong data-i18n="genEmptyTitle">바로 이미지를 만들어 보세요</strong>
+            <span data-i18n="genEmptyDesc">왼쪽에 프롬프트를 입력하고 생성 버튼을 누르면 로컬에서 무료로 생성됩니다.</span>
+          </div>
+          <div class="preview-frame" id="gen-preview-wrap" style="display:none;">
+            <img id="gen-preview-img" alt="Generated" />
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: EDIT -->
+    <section class="view" id="view-edit">
+      <aside class="sidebar">
+        <div>
+          <div class="field-label">
+            <span data-i18n="srcLabel">내 사진 올리기 (원본)</span>
+            <span class="field-hint" data-i18n="srcHint">클릭 · 드래그 · Ctrl+V</span>
+          </div>
+          <input type="file" id="edit-file-input" accept="image/*" style="display:none;" />
+          <div class="dropzone" id="edit-dropzone">
+            <img id="edit-thumb" alt="Source" style="display:none;" />
+            <div class="dropzone-info">
+              <strong id="edit-src-name" data-i18n="dropTitle">여기를 눌러 내 사진을 올려주세요</strong>
+              <span id="edit-src-sub" data-i18n="dropSub">드래그 &amp; 드롭 또는 Ctrl+V 붙여넣기 지원</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <input type="file" id="edit-ref2-input" accept="image/*" style="display:none;" />
+          <div class="ref2-row" id="edit-ref2-row">
+            <img id="edit-ref2-thumb" alt="Ref2" style="display:none;" />
+            <span id="edit-ref2-label" style="flex:1;" data-i18n="ref2Add">+ 참고 이미지 2 추가 (옷/스타일 합성용 · 선택)</span>
+            <button class="btn-icon" id="btn-ref2-clear" style="display:none; padding:2px 6px;" type="button">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="editPromptLabel">바꿀 내용 (한 번에 1가지 추천)</span>
+            <span class="field-hint">Ctrl+Enter</span>
+          </div>
+          <textarea class="prompt-box" id="edit-prompt"></textarea>
+          <div class="chips" id="edit-chips"></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title" data-i18n="magicTitle">Magic Prompt</div>
+            <div class="toggle-sub" data-i18n="editMagicSub">편집 지시를 구조화된 캡션으로 보강</div>
+          </div>
+          <button class="switch" id="edit-magic-toggle"></button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title" data-i18n="snapTitle">Snapback 원본 보존</div>
+            <div class="toggle-sub" data-i18n="snapSub">수정하지 않은 영역 픽셀 그대로 유지</div>
+          </div>
+          <button class="switch" id="edit-snapback-toggle"></button>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="seedLabel">시드</span>
+            <span class="field-hint" data-i18n="seedHint">비우면 랜덤</span>
+          </div>
+          <div class="seed-row">
+            <input class="text-input" id="edit-seed" type="text" />
+            <button class="btn-icon" id="edit-seed-clear" title="Random">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="btn-edit">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span data-i18n="btnEdit">정밀 편집 실행</span>
+        </button>
+      </aside>
+
+      <section class="canvas-area">
+        <div class="canvas-toolbar">
+          <div class="canvas-meta">
+            <strong id="edit-meta-title" data-i18n="editPreviewTitle">정밀 편집</strong>
+            <span id="edit-meta-sub" data-i18n="editPreviewSub">원본을 올리고 바꿀 내용을 입력하세요</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn-secondary" id="btn-edit-upload">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="btnUploadOwn">사진 올리기</span>
+            </button>
+            <button class="btn-secondary" id="btn-edit-mp4" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              <span data-i18n="btnMp4">비교 MP4</span>
+            </button>
+            <button class="btn-secondary" id="btn-edit-save" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="btnSave">저장</span>
+            </button>
+            <button class="btn-accent-outline" id="btn-edit-continue" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="btnContinue">이어서 편집</span>
+            </button>
+            <button class="btn-accent-outline" id="btn-edit-to-video" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <span data-i18n="btnToVideo">영상 만들기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <div class="mode-group" id="select-mode-group">
+            <button class="mode-btn active" data-mode="view">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span data-i18n="modeView">보기</span>
+            </button>
+            <button class="mode-btn" data-mode="box">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1M14 3h1M9 21h1M14 21h1M3 9v1M3 14v1M21 9v1M21 14v1"/></svg>
+              <span data-i18n="modeBox">박스</span>
+            </button>
+            <button class="mode-btn" data-mode="sam">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+              <span data-i18n="modeSam">AI 객체</span>
+            </button>
+            <button class="mode-btn" data-mode="brush">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+              <span data-i18n="modeBrush">브러시</span>
+            </button>
+            <button class="mode-btn" data-mode="text">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              <span data-i18n="modeText">텍스트</span>
+            </button>
+          </div>
+          <div class="brush-tools" id="brush-tools">
+            <div class="mode-group" id="brush-kind-group">
+              <button class="mode-btn active" data-bkind="paint" data-i18n="brushPaint">칠하기</button>
+              <button class="mode-btn" data-bkind="erase" data-i18n="brushErase">지우개</button>
+            </div>
+            <input type="range" id="brush-size" min="8" max="120" value="36" />
+            <span id="brush-size-val">36px</span>
+          </div>
+          <button class="btn-secondary" id="btn-sam-undo" style="display:none; padding:4px 8px; font-size:11.5px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span data-i18n="btnSamUndo">되돌리기</span>
+          </button>
+          <span class="region-badge" id="region-badge"></span>
+          <button class="btn-secondary" id="btn-region-clear" style="display:none; padding:4px 8px; font-size:11.5px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span data-i18n="btnClearRegion">해제</span>
+          </button>
+          <span id="mode-hint-text" style="font-size:11px; color:var(--muted); margin-left:auto;"></span>
+        </div>
+
+        <div class="text-tools" id="text-tools">
+          <button class="btn-accent-outline" id="btn-text-add" style="padding:4px 10px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btnTextAdd">텍스트 추가</span>
+          </button>
+          <select id="text-font">
+            <option value='"Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif'>고딕 (Sans)</option>
+            <option value='"Georgia", "Times New Roman", "Batang", serif'>명조 (Serif)</option>
+            <option value='"Impact", "Arial Black", "Malgun Gothic", sans-serif'>임팩트 (Display)</option>
+            <option value='"JetBrains Mono", "Consolas", monospace'>모노 (Mono)</option>
+          </select>
+          <input type="number" id="text-size" min="14" max="240" value="64" style="width:64px; font-family:var(--mono);" title="Font size (px)" />
+          <input type="color" id="text-color" value="#ffffff" title="Text color" />
+          <button class="btn-secondary" id="btn-text-bold" style="padding:4px 9px; font-weight:700;">B</button>
+          <button class="btn-secondary" id="btn-text-shadow" style="padding:4px 9px;" data-i18n="btnTextShadow">그림자</button>
+          <button class="btn-secondary" id="btn-text-del" style="padding:4px 8px;" title="Delete">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+          <button class="btn-accent-outline" id="btn-text-export" style="margin-left:auto; padding:5px 11px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btnTextExport">텍스트 합쳐서 저장</span>
+          </button>
+        </div>
+
+        <div class="stage" id="edit-stage">
+          <div class="zoom-pill" id="edit-zoom-pill">
+            <button type="button" data-z="-">−</button>
+            <span class="zoom-val" data-z="reset" title="Reset 100%">100%</span>
+            <button type="button" data-z="+">+</button>
+          </div>
+          <div class="loading-overlay" id="edit-loading">
+            <div class="spinner"></div>
+            <strong id="edit-loading-text" data-i18n="editLoading">로컬 GPU로 정밀 편집 중...</strong>
+            <span id="edit-loading-timer" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">0s</span>
+            <button class="btn-danger" id="btn-edit-cancel">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <span data-i18n="btnCancel">작업 중단</span>
+            </button>
+          </div>
+
+          <div class="empty-state" id="edit-empty">
+            <div class="empty-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <strong data-i18n="editEmptyTitle">편집할 이미지를 올려주세요</strong>
+            <span data-i18n="editEmptyDesc">여기에 사진을 드래그하거나, Ctrl+V 붙여넣기 또는 상단 사진 올리기를 누르세요.</span>
+          </div>
+
+          <div class="preview-frame" id="edit-single-wrap" style="display:none;">
+            <img id="edit-single-img" alt="Edit source" draggable="false" />
+            <img id="sam-overlay-img" class="sam-overlay-img" alt="" />
+            <canvas id="brush-canvas" class="brush-canvas"></canvas>
+            <div id="sam-pins" class="sam-pins"></div>
+            <div id="text-layer-host" class="text-layer-host"></div>
+            <div id="sel-box" class="sel-box">
+              <span class="sel-handle tl"></span>
+              <span class="sel-handle tr"></span>
+              <span class="sel-handle bl"></span>
+              <span class="sel-handle br"></span>
+              <span class="sel-dim-pill" id="sel-dim-pill"></span>
+            </div>
+          </div>
+
+          <div class="compare-wrap" id="compare-wrap" style="display:none;">
+            <img id="compare-before" alt="Before" />
+            <img id="compare-after" class="compare-after" alt="After" />
+            <div class="compare-divider" id="compare-divider">
+              <div class="compare-handle">↔</div>
+            </div>
+            <span class="compare-tag left" data-i18n="tagBefore">Before</span>
+            <span class="compare-tag right" data-i18n="tagAfter">After</span>
+          </div>
+        </div>
+
+        <div class="timeline" id="edit-timeline"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2.5: VIDEO (MiniMax-H3 Ref2VA) -->
+    <section class="view" id="view-video">
+      <aside class="sidebar">
+        <div>
+          <div class="field-label">
+            <span data-i18n="vidSrcLabel">시작 이미지 (원본)</span>
+            <span class="field-hint">MiniMax-H3</span>
+          </div>
+          <input type="file" id="vid-file-input" accept="image/*" style="display:none;" />
+          <div class="dropzone" id="vid-dropzone">
+            <img id="vid-thumb" alt="Video source" style="display:none;" />
+            <div class="dropzone-info">
+              <strong id="vid-src-name" data-i18n="vidDropTitle">생성한 사진 또는 내 사진을 올려주세요</strong>
+              <span id="vid-src-sub" data-i18n="vidDropSub">클릭 · 드래그 또는 생성/편집 탭에서 바로 이동</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="vidPromptLabel">움직임 · 카메라 연출</span>
+            <span class="field-hint">Ref2VA</span>
+          </div>
+          <textarea class="prompt-box" id="vid-prompt" style="min-height:84px;"></textarea>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="vidDialogueLabel">대사 (한국어 음성 + 립싱크 동시 생성)</span>
+            <span class="field-hint" data-i18n="vidDialogueHint">선택</span>
+          </div>
+          <textarea class="prompt-box" id="vid-dialogue" style="min-height:62px;" placeholder="예: 오늘 하루도… 정말 고생 많았어요. 덕분에 힘이 나요."></textarea>
+        </div>
+
+        <div>
+          <input type="file" id="vid-voice-input" accept="audio/*,video/*" style="display:none;" />
+          <div class="ref2-row" id="vid-voice-row">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span id="vid-voice-label" style="flex:1;">+ 3초 음색 참조 추가 (WAV · MP3 · MP4 자동 추출)</span>
+            <button class="btn-icon" id="btn-voice-clear" style="display:none; padding:2px 6px;" type="button">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">클린 브이로그 톤 유지</div>
+            <div class="toggle-sub">아이보리 실사 조명 · 느린 감정 대사 연출</div>
+          </div>
+          <button class="switch" id="vid-vlog-toggle"></button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div>
+            <div class="field-label"><span data-i18n="vidDurLabel">길이</span></div>
+            <div class="pill-grid" style="grid-template-columns: 1fr 1fr;" id="vid-dur-group">
+              <button class="pill" data-val="3">3s</button>
+              <button class="pill active" data-val="5">5s</button>
+              <button class="pill" data-val="10">10s</button>
+              <button class="pill" data-val="15">15s</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label"><span data-i18n="vidResLabel">해상도</span></div>
+            <div class="pill-grid" style="grid-template-columns: 1fr 1fr;" id="vid-res-group">
+              <button class="pill" data-val="480p">480p</button>
+              <button class="pill active" data-val="720p">720p</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="seedLabel">시드</span>
+            <span class="field-hint" data-i18n="seedHint">비우면 랜덤</span>
+          </div>
+          <div class="seed-row">
+            <input class="text-input" id="vid-seed" type="text" />
+            <button class="btn-icon" id="vid-seed-clear" title="Random">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="btn-video-generate">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span data-i18n="btnVideoGen">영상 생성하기 (H3)</span>
+        </button>
+      </aside>
+
+      <section class="canvas-area">
+        <div class="canvas-toolbar">
+          <div class="canvas-meta">
+            <strong id="vid-meta-title" data-i18n="vidPreviewTitle">영상 미리보기 (MiniMax-H3)</strong>
+            <span id="vid-meta-sub" data-i18n="vidPreviewSub">이미지에서 음성·립싱크 포함 MP4를 로컬 생성합니다</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn-secondary" id="btn-vid-save" disabled>
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="btnSaveMp4">MP4 저장</span>
+            </button>
+          </div>
+        </div>
+        <div class="stage" id="vid-stage">
+          <div class="loading-overlay" id="vid-loading">
+            <div class="spinner"></div>
+            <strong id="vid-loading-text" data-i18n="vidLoading">MiniMax-H3 로컬 영상·음성 생성 중...</strong>
+            <span id="vid-loading-timer" style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">0s</span>
+            <button class="btn-danger" id="btn-vid-cancel">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <span data-i18n="btnCancel">작업 중단</span>
+            </button>
+          </div>
+          <div class="empty-state" id="vid-empty">
+            <div class="empty-icon">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <strong data-i18n="vidEmptyTitle">이미지를 바로 영상으로 만들어 보세요</strong>
+            <span data-i18n="vidEmptyDesc">생성/편집한 사진에서 영상 만들기를 누르거나, 왼쪽에 사진을 올리고 대사·움직임을 입력하세요.</span>
+          </div>
+          <video id="vid-player" controls autoplay loop playsinline style="display:none; max-height:calc(100vh - 180px); max-width:100%; border-radius:8px; border:1px solid var(--border-strong); background:#000;"></video>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 3: GALLERY -->
+    <section class="view" id="view-gallery">
+      <div class="scroll-page">
+        <div class="gallery-header">
+          <div>
+            <h2 style="font-size:15px; font-weight:600; letter-spacing:-0.015em;" data-i18n="galleryTitle">로컬 갤러리</h2>
+            <p style="font-size:12px; color:var(--muted);" data-i18n="galleryDesc">ComfyUI/output 폴더의 최신 이미지가 자동으로 표시됩니다.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="filter-pills" id="gallery-filter">
+              <button class="filter-pill active" data-filter="ideogram" data-i18n="filterIdeogram">Ideogram만</button>
+              <button class="filter-pill" data-filter="all" data-i18n="filterAll">전체 보기</button>
+            </div>
+            <button class="btn-secondary" id="btn-gallery-refresh">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span data-i18n="btnRefresh">새로고침</span>
+            </button>
+            <button class="btn-secondary" id="btn-open-folder">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span data-i18n="btnOpenFolder">폴더 열기</span>
+            </button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETUP WIZARD -->
+    <section class="view" id="view-setup">
+      <div class="scroll-page">
+        <div class="page-container">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="setupTitle">원클릭 초기 설정</div>
+                <div class="card-desc" data-i18n="setupDesc">Hugging Face 라이선스 동의 후 Read 토큰만 입력하면 필요한 모델 4종(18.7 GB)을 자동으로 받아 배치합니다.</div>
+              </div>
+              <span id="setup-ready-badge" class="badge-ok"></span>
+            </div>
+            <div class="model-list" id="setup-model-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="step1Title">1단계 · 다운로드할 모델 팩 선택 및 토큰 입력</div>
+            <div class="card-desc" data-i18n="step1Desc">원하는 기능 팩만 골라 받을 수 있습니다. 이미지 전용은 18.7 GB만 필요하며, 영상 팩은 필요할 때 선택 설치하세요.</div>
+            <div style="display:grid; gap:6px; margin:2px 0 4px;">
+              <label class="model-row" style="cursor:pointer;">
+                <span style="display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" id="pack-ideogram" value="ideogram" checked />
+                  <strong>이미지 생성 · 정밀 편집 팩 (Ideogram 4.6 Dev)</strong>
+                </span>
+                <span class="badge-ok">18.7 GB · 필수</span>
+              </label>
+              <label class="model-row" style="cursor:pointer;">
+                <span style="display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" id="pack-video-s2" value="video_s2" />
+                  <strong>영상 생성 팩 (Singularity v2 네이티브 · 음성 포함)</strong>
+                </span>
+                <span class="badge-miss" id="pack-s2-status">64.5 GB · 선택</span>
+              </label>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn-secondary" href="https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy" target="_blank" rel="noopener">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <span data-i18n="btnOpenLicense">1. 모델 라이선스 동의 열기</span>
+              </a>
+              <a class="btn-secondary" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                <span data-i18n="btnOpenToken">2. HF Read 토큰 발급 열기</span>
+              </a>
+            </div>
+            <div class="seed-row" style="margin-top:4px;">
+              <input class="text-input" id="setup-hf-token" type="password" placeholder="hf_..." />
+              <button class="btn-accent-outline" id="btn-start-download" style="white-space:nowrap; padding:7px 14px;" data-i18n="btnDownloadModels">모델 4종 자동 다운로드</button>
+            </div>
+            <div id="setup-dl-box" style="display:none; flex-direction:column; gap:6px; margin-top:4px;">
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="setup-dl-bar"></div></div>
+              <div id="setup-dl-msg" style="font-family:var(--mono); font-size:11.5px; color:var(--text-2);"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="step2Title">2단계 · ComfyUI 로컬 경로 설정</div>
+            <div class="card-desc" data-i18n="step2Desc">ComfyUI가 다른 폴더나 포트에 설치되어 있다면 여기서 변경할 수 있습니다.</div>
+            <div style="display:grid; gap:10px;">
+              <div>
+                <div class="field-label"><span data-i18n="comfyRootLabel">ComfyUI 폴더 경로</span></div>
+                <input class="text-input" id="cfg-comfy-root" type="text" />
+              </div>
+              <div>
+                <div class="field-label"><span data-i18n="comfyUrlLabel">ComfyUI 서버 주소</span></div>
+                <div class="seed-row">
+                  <input class="text-input" id="cfg-comfy-url" type="text" />
+                  <button class="btn-secondary" id="btn-save-config" data-i18n="btnSaveConfig">저장 및 재확인</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt="Preview" /></div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
