@@ -39,6 +39,12 @@ const I18N = {
     dropTitle: "여기를 눌러 내 사진을 올려주세요",
     dropSub: "드래그 & 드롭 또는 Ctrl+V 붙여넣기 지원 (자동 32배수 보정)",
     ref2Add: "+ 참고 이미지 2 추가 (옷/스타일 합성용 · 선택)",
+    ref3Add: "+ 참고 이미지 3 추가 (2인 구도 · 인물 2용 · 선택)",
+    pose3dTitle: "3D 구도 참조 모드 (3D 카메라 연동)",
+    pose3dSub: "3D 프롬프트만 붙여넣어도 구도·각도·시선 자동 일치",
+    editResLabel: "출력 해상도",
+    editResHint: "와이드 구도는 4 MP 추천",
+    editResOrig: "원본",
     editPromptLabel: "바꿀 내용 (한 번에 1가지 추천)",
     editPlaceholder: "예: Change her black turtleneck to vivid crimson red (#9E1426). Keep everything else unchanged.",
     btnEdit: "정밀 편집 실행",
@@ -129,6 +135,7 @@ const I18N = {
     toastStepLoaded: (l) => `"${l}" 단계를 원본으로 불러왔습니다`,
     toastUploaded: "내 사진이 편집 원본으로 올라갔습니다!",
     toastRef2Loaded: "참고 이미지 2가 추가되었습니다!",
+    toastRef3Loaded: "참고 이미지 3이 추가되었습니다!",
     toastDeleted: "이미지를 삭제했습니다",
     toastMp4Start: "60fps Before/After 영상 생성 중...",
     toastMp4Done: (tag) => `비교 영상(${tag} MP4) 다운로드 시작!`,
@@ -187,6 +194,12 @@ const I18N = {
     dropTitle: "Click or drop your photo here",
     dropSub: "Drag & drop or Ctrl+V paste supported (auto 32px aligned)",
     ref2Add: "+ Add Reference Image 2 (outfit/style transfer · optional)",
+    ref3Add: "+ Add Reference Image 3 (2-person composition · optional)",
+    pose3dTitle: "3D Composition Mode (3D Camera Sync)",
+    pose3dSub: "Paste 3D prompt as-is to lock angle, pose & gaze",
+    editResLabel: "Output Resolution",
+    editResHint: "4 MP recommended for wide shots",
+    editResOrig: "Original",
     editPromptLabel: "What to change (1 edit per turn works best)",
     editPlaceholder: "e.g. Change her black turtleneck to vivid crimson red (#9E1426). Keep everything else unchanged.",
     btnEdit: "Run Precise Edit",
@@ -277,6 +290,7 @@ const I18N = {
     toastStepLoaded: (l) => `Loaded "${l}" as source`,
     toastUploaded: "Photo uploaded and ready to edit!",
     toastRef2Loaded: "Reference image 2 added!",
+    toastRef3Loaded: "Reference image 3 added!",
     toastDeleted: "Image deleted",
     toastMp4Start: "Rendering 60fps Before/After MP4...",
     toastMp4Done: (tag) => `MP4 (${tag}) download started!`,
@@ -335,6 +349,12 @@ const I18N = {
     dropTitle: "ここをクリックして写真を選択",
     dropSub: "ドラッグ&ドロップ / Ctrl+V 貼り付け対応（自動で32倍数に調整）",
     ref2Add: "+ 参考画像2を追加（衣装・スタイル合成用 · 任意）",
+    ref3Add: "+ 参考画像3を追加（2人構図・2人目用 · 任意）",
+    pose3dTitle: "3D構図参照モード（3Dカメラ連携）",
+    pose3dSub: "3Dプロンプトを貼るだけで構図・角度・視線を自動一致",
+    editResLabel: "出力解像度",
+    editResHint: "ワイド構図は4 MP推奨",
+    editResOrig: "元サイズ",
     editPromptLabel: "変更内容（1回に1か所ずつが最も正確）",
     editPlaceholder: "例: Change her black turtleneck to vivid crimson red (#9E1426). Keep everything else unchanged.",
     btnEdit: "精密編集を実行",
@@ -425,6 +445,7 @@ const I18N = {
     toastStepLoaded: (l) => `「${l}」を元画像に読み込みました`,
     toastUploaded: "写真を読み込みました！そのまま編集できます",
     toastRef2Loaded: "参考画像2を追加しました！",
+    toastRef3Loaded: "参考画像3を追加しました！",
     toastDeleted: "画像を削除しました",
     toastMp4Start: "60fps Before/After 動画を書き出し中...",
     toastMp4Done: (tag) => `比較動画(${tag} MP4)のダウンロードを開始しました！`,
@@ -483,6 +504,12 @@ const I18N = {
     dropTitle: "点击或拖入你的照片",
     dropSub: "支持拖拽或 Ctrl+V 直接粘贴（自动适配 32 倍数尺寸）",
     ref2Add: "+ 添加参考图 2（换装 / 风格迁移 · 可选）",
+    ref3Add: "+ 添加参考图 3（双人构图 · 第2人物 · 可选）",
+    pose3dTitle: "3D 构图参考模式（3D 相机联动）",
+    pose3dSub: "直接粘贴 3D 提示词即可自动锁定构图、角度与视线",
+    editResLabel: "输出分辨率",
+    editResHint: "广角远景推荐 4 MP",
+    editResOrig: "原尺寸",
     editPromptLabel: "修改内容（建议每次只改 1 处）",
     editPlaceholder: "例：Change her black turtleneck to vivid crimson red (#9E1426). Keep everything else unchanged.",
     btnEdit: "执行精准编辑",
@@ -573,6 +600,7 @@ const I18N = {
     toastStepLoaded: (l) => `已切换“${l}”为当前原图`,
     toastUploaded: "本地照片已加载，可以直接编辑！",
     toastRef2Loaded: "参考图 2 已添加！",
+    toastRef3Loaded: "参考图 3 已添加！",
     toastDeleted: "已删除图片",
     toastMp4Start: "正在生成 60fps 滑动对比视频...",
     toastMp4Done: (tag) => `对比视频 (${tag} MP4) 开始下载！`,
@@ -600,10 +628,13 @@ const state = {
   genMagic: true,
   editMagic: true,
   snapback: true,
+  editPose3d: false,
+  editMp: 0,
   galleryFilter: "ideogram",
   lastGenerated: null,
   editSource: null,
   editRef2: null,
+  editRef3: null,
   editResult: null,
   editHistory: [],
   selectMode: "view",   // "view" | "box" | "sam" | "brush"
@@ -796,6 +827,31 @@ document.getElementById("edit-magic-toggle").addEventListener("click", function 
 document.getElementById("edit-snapback-toggle").addEventListener("click", function () {
   this.classList.toggle("off");
   state.snapback = !this.classList.contains("off");
+});
+document.getElementById("edit-pose3d-toggle").addEventListener("click", function () {
+  this.classList.toggle("off");
+  state.editPose3d = !this.classList.contains("off");
+  if (state.editPose3d) {
+    // Auto-disable Snapback (mannequins must transform) and bump Original -> 4 MP for crisp faces
+    const sb = document.getElementById("edit-snapback-toggle");
+    if (!sb.classList.contains("off")) {
+      sb.classList.add("off");
+      state.snapback = false;
+    }
+    if (state.editMp === 0) {
+      document.querySelectorAll("#edit-res-group .pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === "4");
+      });
+      state.editMp = 4;
+    }
+  }
+});
+document.querySelectorAll("#edit-res-group .pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#edit-res-group .pill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.editMp = parseFloat(btn.dataset.val) || 0;
+  });
 });
 document.getElementById("gen-seed-clear").addEventListener("click", () => {
   document.getElementById("gen-seed").value = "";
@@ -1024,7 +1080,8 @@ document.getElementById("btn-generate").addEventListener("click", async () => {
     document.getElementById("gen-meta-sub").textContent = `${d.width} × ${d.height} · Seed ${d.seed} · ${elapsed}s`;
     document.getElementById("btn-gen-save").disabled = false;
     document.getElementById("btn-gen-to-edit").disabled = false;
-    document.getElementById("btn-gen-to-video").disabled = false;
+    const genToVidBtn = document.getElementById("btn-gen-to-video");
+    if (genToVidBtn) genToVidBtn.disabled = false;
 
     showToast(t("toastGenDone", elapsed));
     loadGallery();
@@ -1045,12 +1102,12 @@ document.getElementById("btn-gen-to-edit").addEventListener("click", async () =>
   await loadOutputIntoEdit(state.lastGenerated.filename, true);
   switchTab("edit");
 });
-document.getElementById("btn-gen-to-video").addEventListener("click", async () => {
+document.getElementById("btn-gen-to-video")?.addEventListener("click", async () => {
   if (!state.lastGenerated) return;
   await loadOutputIntoVideo(state.lastGenerated.filename);
   switchTab("video");
 });
-document.getElementById("btn-edit-to-video").addEventListener("click", async () => {
+document.getElementById("btn-edit-to-video")?.addEventListener("click", async () => {
   const src = state.editResult || state.editSource;
   if (!src) return;
   if (src.url && src.url.includes("type=input")) {
@@ -1094,7 +1151,8 @@ function setEditSourceUI(info, resetHistory = true) {
   document.getElementById("btn-edit-save").disabled = true;
   document.getElementById("btn-edit-continue").disabled = true;
   document.getElementById("btn-edit-mp4").disabled = true;
-  document.getElementById("btn-edit-to-video").disabled = false;
+  const editToVidBtn = document.getElementById("btn-edit-to-video");
+  if (editToVidBtn) editToVidBtn.disabled = false;
 
   if (resetHistory) {
     state.editHistory = [{ label: t("stepOrigin"), filename: info.filename, url: info.url, width: info.width, height: info.height }];
@@ -1116,7 +1174,8 @@ async function loadOutputIntoEdit(filename, resetHistory = true) {
   setEditSourceUI(d, resetHistory);
 }
 
-async function uploadFileForEdit(file, isRef2 = false) {
+async function uploadFileForEdit(file, slot = "source") {
+  const targetSlot = slot === true ? "ref2" : slot === false ? "source" : slot;
   const reader = new FileReader();
   reader.onload = async () => {
     const r = await fetch("/api/upload", {
@@ -1126,7 +1185,7 @@ async function uploadFileForEdit(file, isRef2 = false) {
     });
     const d = await r.json();
     if (!r.ok) return showToast("Error: " + (d.error || ""));
-    if (isRef2) {
+    if (targetSlot === "ref2") {
       state.editRef2 = d;
       const th = document.getElementById("edit-ref2-thumb");
       th.src = d.url + "&t=" + Date.now();
@@ -1134,6 +1193,14 @@ async function uploadFileForEdit(file, isRef2 = false) {
       document.getElementById("edit-ref2-label").textContent = `Ref 2: ${d.filename}`;
       document.getElementById("btn-ref2-clear").style.display = "inline-block";
       showToast(t("toastRef2Loaded"));
+    } else if (targetSlot === "ref3") {
+      state.editRef3 = d;
+      const th = document.getElementById("edit-ref3-thumb");
+      th.src = d.url + "&t=" + Date.now();
+      th.style.display = "block";
+      document.getElementById("edit-ref3-label").textContent = `Ref 3: ${d.filename}`;
+      document.getElementById("btn-ref3-clear").style.display = "inline-block";
+      showToast(t("toastRef3Loaded"));
     } else {
       setEditSourceUI(d, true);
       showToast(t("toastUploaded"));
@@ -1184,6 +1251,24 @@ document.getElementById("btn-ref2-clear").addEventListener("click", (e) => {
   document.getElementById("btn-ref2-clear").style.display = "none";
 });
 
+// Optional Reference Image 3
+const ref3Input = document.getElementById("edit-ref3-input");
+document.getElementById("edit-ref3-row").addEventListener("click", (e) => {
+  if (e.target.id === "btn-ref3-clear") return;
+  ref3Input.click();
+});
+ref3Input.addEventListener("change", (e) => {
+  if (e.target.files?.[0]) uploadFileForEdit(e.target.files[0], "ref3");
+  e.target.value = "";
+});
+document.getElementById("btn-ref3-clear").addEventListener("click", (e) => {
+  e.stopPropagation();
+  state.editRef3 = null;
+  document.getElementById("edit-ref3-thumb").style.display = "none";
+  document.getElementById("edit-ref3-label").textContent = t("ref3Add");
+  document.getElementById("btn-ref3-clear").style.display = "none";
+});
+
 document.getElementById("btn-edit").addEventListener("click", async () => {
   if (state.busy) return;
   if (!state.editSource) return showToast(t("toastNeedSrc"));
@@ -1225,11 +1310,14 @@ document.getElementById("btn-edit").addEventListener("click", async () => {
       body: JSON.stringify({
         filename: state.editSource.filename,
         ref2_filename: state.editRef2?.filename || "",
+        ref3_filename: state.editRef3?.filename || "",
         bbox: sendBbox,
         mask_filename: sendMask,
         prompt,
         magic_prompt: state.editMagic,
         snapback: state.snapback,
+        pose_3d_mode: state.editPose3d,
+        megapixels: state.editMp,
         seed: document.getElementById("edit-seed").value.trim(),
       }),
     });
@@ -2212,7 +2300,8 @@ async function loadGallery() {
       document.getElementById("gen-meta-sub").textContent = `${latest.width} × ${latest.height} · ${latest.size_mb} MB`;
       document.getElementById("btn-gen-save").disabled = false;
       document.getElementById("btn-gen-to-edit").disabled = false;
-      document.getElementById("btn-gen-to-video").disabled = false;
+      const genToVidBtn = document.getElementById("btn-gen-to-video");
+    if (genToVidBtn) genToVidBtn.disabled = false;
     }
 
     grid.innerHTML = items

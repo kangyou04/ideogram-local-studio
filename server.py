@@ -630,6 +630,7 @@ def build_edit_workflow(
     magic_prompt: bool,
     snapback: bool,
     ref2_filename: str = "",
+    ref3_filename: str = "",
     mask_filename: str = "",
 ) -> dict:
     wf = {
@@ -653,6 +654,10 @@ def build_edit_workflow(
         wf["57"] = {"class_type": "LoadImage", "inputs": {"image": ref2_filename}}
         wf["59"]["inputs"]["images.image1"] = ["57", 0]
 
+    if ref3_filename:
+        wf["58"] = {"class_type": "LoadImage", "inputs": {"image": ref3_filename}}
+        wf["59"]["inputs"]["images.image2" if ref2_filename else "images.image1"] = ["58", 0]
+
     if magic_prompt:
         wf["4"] = {
             "class_type": "LoraLoader",
@@ -672,6 +677,8 @@ def build_edit_workflow(
         }
         if ref2_filename:
             mp_inputs["images.image2"] = ["57", 0]
+        if ref3_filename:
+            mp_inputs["images.image3" if ref2_filename else "images.image2"] = ["58", 0]
         wf["7"] = {"class_type": "Ideogram46MagicPrompt", "inputs": mp_inputs}
         wf["9"] = {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ["7", 0]}}
     else:
@@ -1166,7 +1173,10 @@ class StudioHandler(BaseHTTPRequestHandler):
                 body = self.read_json_body()
                 image_name = (body.get("filename") or "").strip()
                 ref2_name = (body.get("ref2_filename") or "").strip()
+                ref3_name = (body.get("ref3_filename") or "").strip()
                 mask_name = (body.get("mask_filename") or "").strip()
+                pose_3d_mode = bool(body.get("pose_3d_mode", False) or body.get("gaze_lock", False))
+                target_mp = float(body.get("megapixels", 0) or 0)
                 bbox = body.get("bbox")  # optional [x1, y1, x2, y2] normalized 0..1
                 prompt = (body.get("prompt") or "").strip()
                 if not image_name:
@@ -1185,10 +1195,28 @@ class StudioHandler(BaseHTTPRequestHandler):
                         return self.send_json(404, {"error": "Source image not found"})
 
                 w32, h32 = normalize_image_for_edit(in_path)
+                edit_source_name = in_path.name
+                if target_mp > 0:
+                    from PIL import Image
+                    target_px = max(0.5, min(8.5, target_mp)) * 1_000_000
+                    aspect = w32 / max(1, h32)
+                    th = max(256, int(round(((target_px / aspect) ** 0.5) / 32)) * 32)
+                    tw = max(256, int(round((th * aspect) / 32)) * 32)
+                    if tw != w32 or th != h32:
+                        scaled_name = f"_scaled_{tw}x{th}_{in_path.name}"
+                        scaled_path = input_dir / scaled_name
+                        with Image.open(in_path) as im:
+                            im.convert("RGB").resize((tw, th), Image.Resampling.LANCZOS).save(scaled_path)
+                        edit_source_name = scaled_name
+                        w32, h32 = tw, th
                 if ref2_name:
                     r2_path = safe_resolve(input_dir, ref2_name)
                     if r2_path and r2_path.exists():
                         normalize_image_for_edit(r2_path)
+                if ref3_name:
+                    r3_path = safe_resolve(input_dir, ref3_name)
+                    if r3_path and r3_path.exists():
+                        normalize_image_for_edit(r3_path)
 
                 # If user selected a region (bbox or SAM mask), build mask PNG + inject region guidance
                 final_mask = ""
@@ -1209,13 +1237,39 @@ class StudioHandler(BaseHTTPRequestHandler):
                         f"keep everything outside that region completely unchanged.)"
                     )
 
+                if pose_3d_mode:
+                    ref_mapping = []
+                    if ref2_name and ref3_name:
+                        ref_mapping.append(
+                            "Replace the main 3D mannequin in image 1 with the exact person from image 2, "
+                            "and replace the additional 3D mannequin in image 1 with the exact person from image 3."
+                        )
+                    elif ref2_name:
+                        ref_mapping.append(
+                            "Replace the 3D mannequin in image 1 with the exact person from image 2."
+                        )
+                    else:
+                        ref_mapping.append(
+                            "Replace the 3D mannequin(s) in image 1 with realistic human subject(s)."
+                        )
+                    effective_prompt = (
+                        "Transform the 3D mannequin composition in image 1 into a candid, realistic still photograph. "
+                        "Strictly preserve the EXACT camera angle, elevation, lens perspective, distance, full-body framing, "
+                        "screen positions, body scales, and poses of every mannequin from image 1 (do NOT zoom in or re-frame). "
+                        + " ".join(ref_mapping)
+                        + " CRITICAL GAZE RULE: Do NOT look at the camera and zero eye contact with the camera unless explicitly requested; "
+                        "keep every person's head level and facing the exact head and body direction of their 3D mannequin in image 1. "
+                        "Remove all 3D grid lines, floor rings, HUD text, and minimap overlays completely. "
+                        f"Camera, Pose & Scene Description: {effective_prompt}"
+                    )
+
                 magic = bool(body.get("magic_prompt", True))
-                snapback = bool(body.get("snapback", True))
+                snapback = False if pose_3d_mode else bool(body.get("snapback", True))
                 raw_seed = str(body.get("seed", "")).strip()
                 seed = int(raw_seed) if raw_seed.isdigit() else random.randint(1, 2**31 - 1)
 
                 wf = build_edit_workflow(
-                    in_path.name,
+                    edit_source_name,
                     effective_prompt,
                     w32,
                     h32,
@@ -1223,6 +1277,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     magic,
                     snapback,
                     ref2_filename=ref2_name,
+                    ref3_filename=ref3_name,
                     mask_filename=final_mask,
                 )
                 res = comfy_post("/prompt", {"prompt": wf})
